@@ -1,179 +1,131 @@
-<title>Tic Tac Toe</title>
-<meta charset="UTF-8" />
-
-<style>
-  body,
-  td,
-  input,
-  button {
-    font-size: 24px;
-    line-height: 1.5;
-    text-align: center;
-    font-family: system-ui, sans-serif;
-  }
-  td {
-    height: 3rem;
-    width: 3rem;
-    text-align: center;
-  }
-  table {
-    margin: 5rem auto;
-  }
-  @media (prefers-color-scheme: dark) {
-    body,
-    input {
-      background: #222;
-      color: #ccc;
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#171522" />
+  <title>Joke Break</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f7f4ff;
+      background: #171522;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #b7b1c8;
+      --accent: #c4a7ff;
     }
-  }
-</style>
-
-<h1>Tic Tac Toe</h1>
-
-<table>
-  <tr>
-    <td><input type="checkbox" /></td>
-    <td><input type="checkbox" /></td>
-    <td><input type="checkbox" /></td>
-  </tr>
-  <tr>
-    <td><input type="checkbox" /></td>
-    <td><input type="checkbox" /></td>
-    <td><input type="checkbox" /></td>
-  </tr>
-  <tr>
-    <td><input type="checkbox" /></td>
-    <td><input type="checkbox" /></td>
-    <td><input type="checkbox" /></td>
-  </tr>
-</table>
-
-<h2 hidden>Game over</h2>
-<button id="play-again" hidden>Play again</button>
-
-<script>
-  // Initialization
-  const boxes = Array.from(document.querySelectorAll("td"));
-  const inputs = Array.from(document.querySelectorAll("[type=checkbox]"));
-  const rows = [1, 2, 3].map((n) =>
-    Array.from(document.querySelectorAll(`tr:nth-child(${n}) td`))
-  );
-  const columns = [1, 2, 3].map((n) =>
-    Array.from(document.querySelectorAll(`td:nth-child(${n})`))
-  );
-  const diagonals = [
-    [
-      [1, 1],
-      [2, 2],
-      [3, 3],
-    ],
-    [
-      [3, 1],
-      [2, 2],
-      [1, 3],
-    ],
-  ].map((set) =>
-    set.map(([x, y]) =>
-      document.querySelector(`tr:nth-child(${x}) td:nth-child(${y})`)
-    )
-  );
-  const gameOver = document.querySelector("h2");
-  const playAgainBtn = document.getElementById("play-again");
-  const HUMAN = "🧑‍💻";
-  const ROBOT = "🤖";
-
-  // Decide who goes first
-  if (Math.random() > 0.5) {
-    runRobotTurn();
-  }
-
-  // Handle when a user clicks an input
-  for (const input of inputs) {
-    input.addEventListener("click", handleClickInput);
-  }
-
-  // Play again: reload the page to reset state
-  playAgainBtn.addEventListener("click", () => window.location.reload());
-
-  // The user chose a box, check for win, robot turn, check for win
-  function handleClickInput(evt) {
-    evt.target.closest("td").innerHTML = HUMAN;
-    if (hasWin()) {
-      return endGame("human");
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at 50% 0%, #382a58 0, #211d31 40%, #171522 78%);
     }
-    if (hasDraw()) {
-      return endGame("draw");
+    main { width: min(100%, 680px); text-align: center; }
+    .icon { font-size: 3rem; line-height: 1; }
+    .eyebrow { margin: 20px 0 10px; color: var(--accent); font-size: .75rem; font-weight: 750; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4.5rem); letter-spacing: -.06em; line-height: 1; }
+    .intro { margin: 16px 0 32px; color: var(--muted); }
+    .joke-card {
+      min-height: 190px;
+      display: grid;
+      place-items: center;
+      padding: clamp(24px, 6vw, 46px);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      background: rgba(255,255,255,.055);
+      box-shadow: 0 24px 70px rgba(0,0,0,.2);
     }
-    runRobotTurn();
-    if (hasWin()) {
-      return endGame("robot");
+    #joke { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.8rem); line-height: 1.55; }
+    #status { min-height: 1.4em; margin: 16px 0 0; color: var(--muted); font-size: .9rem; }
+    .actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+    button {
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 12px;
+      background: rgba(255,255,255,.07);
+      color: inherit;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform .15s, background .15s, opacity .15s;
     }
-    if (hasDraw()) {
-      return endGame("draw");
-    }
-  }
+    button:hover:not(:disabled) { transform: translateY(-2px); background: rgba(255,255,255,.13); }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    button:disabled { cursor: wait; opacity: .6; }
+    #new-joke { border: 0; background: #b99aff; color: #21172e; }
+    #new-joke:hover:not(:disabled) { background: #d0bcff; }
+    footer { margin-top: 28px; color: #8e879e; font-size: .8rem; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">😄</div>
+    <p class="eyebrow">A little laugh goes a long way</p>
+    <h1>Joke Break</h1>
+    <p class="intro">Need a smile? Grab a fresh joke.</p>
+    <section class="joke-card" aria-label="Random joke">
+      <p id="joke" aria-live="polite">Getting a joke ready…</p>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="actions">
+      <button id="new-joke" type="button">Tell me a joke</button>
+      <button id="copy-joke" type="button">Copy joke</button>
+    </div>
+    <footer>Jokes provided by <a href="https://icanhazdadjoke.com/" target="_blank" rel="noreferrer" style="color:var(--accent)">icanhazdadjoke.com</a></footer>
+  </main>
+  <script>
+    const jokeElement = document.querySelector('#joke');
+    const statusElement = document.querySelector('#status');
+    const newJokeButton = document.querySelector('#new-joke');
+    const copyJokeButton = document.querySelector('#copy-joke');
+    let currentJoke = '';
 
-  // Choose a random available box
-  function runRobotTurn() {
-    const robotBoxes = shuffle(boxes);
-    while (robotBoxes.length) {
-      const box = robotBoxes.shift();
-      if (box.querySelector("input")) {
-        box.innerHTML = ROBOT;
-        break;
+    async function getJoke() {
+      newJokeButton.disabled = true;
+      copyJokeButton.disabled = true;
+      jokeElement.textContent = 'Finding a fresh joke…';
+      statusElement.textContent = '';
+      try {
+        const response = await fetch('https://icanhazdadjoke.com/', {
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error(`Joke service returned ${response.status}`);
+        const data = await response.json();
+        if (typeof data.joke !== 'string' || !data.joke.trim()) {
+          throw new Error('The joke service returned an empty joke.');
+        }
+        currentJoke = data.joke;
+        jokeElement.textContent = currentJoke;
+      } catch (error) {
+        currentJoke = '';
+        jokeElement.textContent = 'Oops, the joke service is taking a break.';
+        statusElement.textContent = 'Check your connection and try again.';
+      } finally {
+        newJokeButton.disabled = false;
+        copyJokeButton.disabled = !currentJoke;
       }
     }
-  }
 
-  // Determine win
-  function hasWin() {
-    return (
-      rows.some(hasAllSame) ||
-      columns.some(hasAllSame) ||
-      diagonals.some(hasAllSame)
-    );
-  }
+    newJokeButton.addEventListener('click', getJoke);
+    copyJokeButton.addEventListener('click', async () => {
+      if (!currentJoke) return;
+      try {
+        await navigator.clipboard.writeText(currentJoke);
+        statusElement.textContent = 'Joke copied to clipboard!';
+      } catch {
+        statusElement.textContent = 'Could not copy the joke. Please select and copy it manually.';
+      }
+    });
 
-  // Determine draw (no more available inputs)
-  function hasDraw() {
-    return !document.querySelector("td input[type=checkbox]");
-  }
-
-  // Determine if every cell matches
-  function hasAllSame(arr) {
-    return arr.every(
-      (td) => !td.querySelector("input") && td.innerHTML === arr[0].innerHTML
-    );
-  }
-
-  // Display game over, cancel events
-  function endGame(result) {
-    if (result === "draw") {
-      gameOver.textContent = "Game over: Draw";
-    } else if (result === "human") {
-      gameOver.textContent = "Game over: You win";
-    } else if (result === "robot") {
-      gameOver.textContent = "Game over: Robot wins";
-    }
-    gameOver.hidden = false;
-    playAgainBtn.hidden = false;
-    // Move focus to the button for quick replay
-    playAgainBtn.focus();
-    for (const input of inputs) {
-      input.removeEventListener("click", handleClickInput);
-      input.remove();
-    }
-  }
-
-  // Shuffle a copy of the input array
-  function shuffle(array) {
-    array = array.slice(0);
-    for (let i = array.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * i);
-      const temp = array[i];
-      array[i] = array[j];
-      array[j] = temp;
-    }
-    return array;
-  }
-</script>
+    getJoke();
+  </script>
+</body>
+</html>
